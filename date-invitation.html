@@ -1,0 +1,1084 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>一个特别的邀请</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --brown-dark: #6B4226;
+            --brown-mid: #8B5A2B;
+            --brown-light: #A08060;
+            --brown-pale: #C4A882;
+            --accent: #C45C26;
+            --accent-hover: #A84D1F;
+            --bg: #FAF7F2;
+            --card-bg: #FFF;
+            --card-hover: #FDF9F4;
+            --border: #E8DDD0;
+            --shadow: rgba(107, 66, 38, 0.08);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background: var(--bg);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            color: var(--brown-dark);
+        }
+
+        /* ===== 弹窗通用样式 ===== */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(250, 247, 242, 0.97);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            transition: opacity 0.5s ease, visibility 0.5s ease;
+        }
+
+        .modal-overlay.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .modal-box {
+            background: var(--card-bg);
+            border-radius: 24px;
+            padding: 50px 40px;
+            max-width: 400px;
+            width: 88vw;
+            text-align: center;
+            box-shadow: 0 8px 40px var(--shadow);
+            position: relative;
+            animation: modalPop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        @keyframes modalPop {
+            from { opacity: 0; transform: scale(0.85) translateY(20px); }
+            to   { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .modal-avatar {
+            width: 120px; height: 120px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid var(--border);
+            margin-bottom: 28px;
+            box-shadow: 0 4px 20px var(--shadow);
+            animation: avatarBreathe 3s ease-in-out infinite;
+        }
+
+        @keyframes avatarBreathe {
+            0%, 100% { transform: scale(1); }
+            50%      { transform: scale(1.04); }
+        }
+
+        .modal-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--brown-dark);
+            margin-bottom: 10px;
+            letter-spacing: 0.5px;
+        }
+
+        .modal-subtitle {
+            font-size: 13px;
+            color: var(--brown-light);
+            line-height: 1.7;
+            margin-bottom: 32px;
+        }
+
+        /* ===== 弹窗1：Yes / No ===== */
+        .yn-btns {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+        }
+
+        .btn-yes {
+            background: var(--accent);
+            color: #fff;
+            border: none;
+            padding: 14px 48px;
+            border-radius: 50px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: inherit;
+            transition: all 0.3s ease;
+            letter-spacing: 1px;
+            box-shadow: 0 4px 16px rgba(196, 92, 38, 0.35);
+        }
+
+        .btn-yes:hover {
+            background: var(--accent-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 22px rgba(196, 92, 38, 0.45);
+        }
+
+        .btn-no {
+            background: #f0ebe5;
+            color: var(--brown-pale);
+            border: none;
+            padding: 14px 48px;
+            border-radius: 50px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: inherit;
+            transition: all 0.15s ease;
+            position: relative;
+            user-select: none;
+        }
+
+        /* ===== 弹窗2 ===== */
+        .btn-okok {
+            background: var(--accent);
+            color: #fff;
+            border: none;
+            padding: 14px 50px;
+            border-radius: 50px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: inherit;
+            transition: all 0.3s ease;
+            letter-spacing: 1px;
+            box-shadow: 0 4px 16px rgba(196, 92, 38, 0.35);
+        }
+
+        .btn-okok:hover {
+            background: var(--accent-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 22px rgba(196, 92, 38, 0.45);
+        }
+
+        /* ===== 主页面（第三界面：时间选择） ===== */
+        .main-page {
+            display: none;
+            width: 100%;
+            max-width: 420px;
+            padding: 40px 24px;
+            animation: pageFadeIn 0.6s ease;
+        }
+
+        @keyframes pageFadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .main-page.visible {
+            display: block;
+        }
+
+        .page-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .page-header h2 {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--brown-dark);
+            margin-bottom: 6px;
+        }
+
+        .page-header p {
+            font-size: 13px;
+            color: var(--brown-light);
+        }
+
+        .option-cards {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .option-card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 28px 24px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 12px var(--shadow);
+            border: 1px solid transparent;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+
+        .option-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 28px rgba(107, 66, 38, 0.12);
+            border-color: var(--border);
+        }
+
+        .option-icon {
+            width: 50px; height: 50px;
+            border-radius: 16px;
+            background: #F5F0EA;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            flex-shrink: 0;
+        }
+
+        .option-text h3 {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--brown-dark);
+            margin-bottom: 4px;
+        }
+
+        .option-text p {
+            font-size: 12px;
+            color: var(--brown-light);
+        }
+
+        .option-card.selected {
+            border-color: var(--accent);
+            background: var(--card-hover);
+        }
+
+        .option-card.selected .option-icon {
+            background: var(--accent);
+            color: #fff;
+        }
+
+        .selection-result {
+            margin-top: 30px;
+            padding: 24px;
+            background: var(--card-bg);
+            border-radius: 20px;
+            box-shadow: 0 2px 12px var(--shadow);
+            display: none;
+            text-align: center;
+        }
+
+        .selection-result.show {
+            display: block;
+            animation: pageFadeIn 0.4s ease;
+        }
+
+        .result-label {
+            font-size: 12px;
+            color: var(--brown-light);
+            margin-bottom: 8px;
+        }
+
+        .result-value {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--brown-dark);
+        }
+
+        .confirm-btn {
+            margin-top: 24px;
+            width: 100%;
+            background: var(--accent);
+            color: #fff;
+            border: none;
+            padding: 16px;
+            border-radius: 16px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: inherit;
+            transition: all 0.3s ease;
+            display: none;
+            box-shadow: 0 4px 16px rgba(196, 92, 38, 0.35);
+        }
+
+        .confirm-btn.show {
+            display: block;
+            animation: pageFadeIn 0.4s ease;
+        }
+
+        .confirm-btn:hover {
+            background: var(--accent-hover);
+        }
+
+        /* ===== 第四界面：吃什么 ===== */
+        .food-page {
+            display: none;
+            width: 100%;
+            max-width: 420px;
+            padding: 40px 24px;
+            animation: pageFadeIn 0.6s ease;
+        }
+
+        .food-page.visible {
+            display: block;
+        }
+
+        .food-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-top: 28px;
+        }
+
+        .food-item {
+            background: var(--card-bg);
+            border-radius: 18px;
+            padding: 20px 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            box-shadow: 0 2px 10px var(--shadow);
+            border: 2px solid transparent;
+            user-select: none;
+        }
+
+        .food-item:hover {
+            transform: translateY(-4px) scale(1.03);
+            box-shadow: 0 8px 24px rgba(196, 92, 38, 0.15);
+            border-color: var(--border);
+        }
+
+        .food-item.selected {
+            border-color: var(--accent);
+            background: var(--card-hover);
+            box-shadow: 0 8px 24px rgba(196, 92, 38, 0.2);
+        }
+
+        .food-emoji {
+            font-size: 32px;
+            display: block;
+            margin-bottom: 8px;
+            transition: transform 0.3s ease;
+        }
+
+        .food-item:hover .food-emoji {
+            transform: scale(1.2) rotate(-5deg);
+        }
+
+        .food-name {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--brown-dark);
+        }
+
+        .food-confirm-btn {
+            margin-top: 28px;
+            width: 100%;
+            background: var(--accent);
+            color: #fff;
+            border: none;
+            padding: 16px;
+            border-radius: 16px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: inherit;
+            transition: all 0.3s ease;
+            display: none;
+            box-shadow: 0 4px 16px rgba(196, 92, 38, 0.35);
+        }
+
+        .food-confirm-btn.show {
+            display: block;
+            animation: pageFadeIn 0.4s ease;
+        }
+
+        .food-confirm-btn:hover {
+            background: var(--accent-hover);
+        }
+
+        /* ===== 日期/时间选择器弹窗 ===== */
+        .picker-overlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(107, 66, 38, 0.25);
+            display: none;
+            justify-content: center;
+            align-items: flex-end;
+            z-index: 2000;
+            animation: fadeIn 0.2s ease;
+        }
+
+        .picker-overlay.show {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to   { opacity: 1; }
+        }
+
+        .picker-panel {
+            background: var(--card-bg);
+            width: 100%;
+            max-width: 420px;
+            border-radius: 24px 24px 0 0;
+            padding: 24px;
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(100%); }
+            to   { transform: translateY(0); }
+        }
+
+        .picker-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .picker-header h3 {
+            font-size: 17px;
+            font-weight: 600;
+            color: var(--brown-dark);
+        }
+
+        .picker-close {
+            background: none;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            color: var(--brown-light);
+            padding: 4px;
+        }
+
+        /* 自定义万年历 */
+        .calendar-wrap {
+            padding: 0 4px;
+        }
+
+        .cal-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .cal-nav button {
+            background: none;
+            border: none;
+            font-size: 18px;
+            cursor: pointer;
+            color: var(--brown-mid);
+            padding: 4px 12px;
+            border-radius: 8px;
+            transition: background 0.2s;
+        }
+
+        .cal-nav button:hover {
+            background: #F5F0EA;
+        }
+
+        .cal-month-year {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--brown-dark);
+        }
+
+        .cal-weekdays {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 4px;
+            margin-bottom: 8px;
+        }
+
+        .cal-weekdays span {
+            text-align: center;
+            font-size: 12px;
+            color: var(--brown-pale);
+            padding: 8px 0;
+        }
+
+        .cal-days {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 4px;
+        }
+
+        .cal-day {
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: var(--brown-mid);
+            background: #FAF7F2;
+            border: none;
+            font-family: inherit;
+        }
+
+        .cal-day:hover {
+            background: #F0EAE2;
+        }
+
+        .cal-day.other-month {
+            color: #ddd;
+            background: transparent;
+        }
+
+        .cal-day.today {
+            background: #F5F0EA;
+            font-weight: 600;
+            color: var(--brown-dark);
+        }
+
+        .cal-day.selected {
+            background: var(--accent);
+            color: #fff;
+            font-weight: 600;
+        }
+
+        .cal-day.past {
+            color: #ddd;
+            background: transparent;
+            cursor: not-allowed;
+        }
+
+        /* 时间选择 */
+        .time-wrap {
+            padding: 10px 0;
+        }
+
+        .time-presets {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .time-preset {
+            padding: 12px;
+            border-radius: 14px;
+            border: 1px solid var(--border);
+            background: var(--card-bg);
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--brown-mid);
+            cursor: pointer;
+            font-family: inherit;
+            transition: all 0.2s;
+        }
+
+        .time-preset:hover {
+            border-color: var(--brown-pale);
+            background: #FAF7F2;
+        }
+
+        .time-preset.selected {
+            background: var(--accent);
+            color: #fff;
+            border-color: var(--accent);
+        }
+
+        .time-custom {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            padding: 16px;
+            background: #FAF7F2;
+            border-radius: 16px;
+        }
+
+        .time-custom input[type="time"] {
+            border: none;
+            background: transparent;
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--brown-dark);
+            font-family: inherit;
+            text-align: center;
+            outline: none;
+        }
+
+        .time-confirm {
+            width: 100%;
+            margin-top: 20px;
+            background: var(--accent);
+            color: #fff;
+            border: none;
+            padding: 16px;
+            border-radius: 16px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: inherit;
+            box-shadow: 0 4px 16px rgba(196, 92, 38, 0.35);
+        }
+
+        .time-confirm:hover {
+            background: var(--accent-hover);
+        }
+
+        /* 最终确认页面 */
+        .final-page {
+            display: none;
+            width: 100%;
+            max-width: 420px;
+            padding: 60px 24px;
+            text-align: center;
+            animation: pageFadeIn 0.6s ease;
+        }
+
+        .final-page.visible {
+            display: block;
+        }
+
+        .final-emoji {
+            font-size: 60px;
+            margin-bottom: 20px;
+            display: block;
+        }
+
+        .final-page h2 {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--brown-dark);
+            margin-bottom: 12px;
+        }
+
+        .final-page p {
+            font-size: 14px;
+            color: var(--brown-light);
+            line-height: 1.7;
+            margin-bottom: 8px;
+        }
+
+        .final-detail {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 24px;
+            margin-top: 28px;
+            box-shadow: 0 2px 12px var(--shadow);
+        }
+
+        .final-detail-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #F0EAE2;
+        }
+
+        .final-detail-row:last-child {
+            border-bottom: none;
+        }
+
+        .final-detail-label {
+            font-size: 13px;
+            color: var(--brown-light);
+        }
+
+        .final-detail-value {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--brown-dark);
+        }
+
+        /* 响应式 */
+        @media (max-width: 480px) {
+            .modal-box { padding: 40px 28px; }
+            .modal-title { font-size: 21px; }
+            .food-grid { grid-template-columns: repeat(3, 1fr); gap: 10px; }
+            .food-item { padding: 16px 6px; }
+            .food-emoji { font-size: 28px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== 弹窗1：初始邀请 ===== -->
+    <div class="modal-overlay" id="modal1">
+        <div class="modal-box">
+            <img src="avatar.jpg" alt="头像" class="modal-avatar">
+            <div class="modal-title">可以和我一起约会嘛</div>
+            <div class="modal-subtitle">系统检测到对方在房间来回乱窜<br>苦苦等待回复中</div>
+            <div class="yn-btns">
+                <button class="btn-yes" onclick="goToModal2()">Yes</button>
+                <button class="btn-no" id="btnNo" onmouseover="dodgeNo(event)" onclick="dodgeNo(event)">No</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== 弹窗2：确认 ===== -->
+    <div class="modal-overlay hidden" id="modal2">
+        <div class="modal-box">
+            <img src="avatar3.jpg" alt="头像" class="modal-avatar">
+            <div class="modal-title">姐姐，你真的点了愿意？？</div>
+            <div class="modal-subtitle">我已经做好准备被拒绝了</div>
+            <button class="btn-okok" onclick="goToMain()">好啦好啦</button>
+        </div>
+    </div>
+
+    <!-- ===== 第三界面：时间选择 ===== -->
+    <div class="main-page" id="mainPage">
+        <div class="page-header">
+            <img src="avatar4.jpg" alt="头像" class="modal-avatar">
+            <h2>所以....你什么时候有空啊？🥺</h2>
+            <p>选个你方便的日子，我来安排</p>
+        </div>
+
+        <div class="option-cards">
+            <div class="option-card" id="cardDate" onclick="openDatePicker()">
+                <div class="option-icon">📅</div>
+                <div class="option-text">
+                    <h3>选择时间</h3>
+                    <p id="dateHint">点击选择约会日期</p>
+                </div>
+            </div>
+
+            <div class="option-card" id="cardTime" onclick="openTimePicker()">
+                <div class="option-icon">🕐</div>
+                <div class="option-text">
+                    <h3>几点见</h3>
+                    <p id="timeHint">点击选择具体时间</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 日期时间选好后自动跳转 -->
+    </div>
+
+    <!-- ===== 第四界面：吃什么 ===== -->
+    <div class="food-page" id="foodPage">
+        <div class="page-header">
+            <img src="avatar5.jpg" alt="头像" class="modal-avatar">
+            <h2>我们吃点什么呢？🍽️</h2>
+            <p>选一个你想吃的，没决定好也没关系，我只是想和你见面</p>
+        </div>
+
+        <div class="food-grid" id="foodGrid"></div>
+
+        <!-- 选完餐食自动跳转 -->
+    </div>
+
+    <!-- ===== 最终确认弹窗 ===== -->
+    <div class="modal-overlay hidden" id="finalPage">
+        <div class="modal-box">
+            <img src="avatar6.jpg" alt="头像" class="modal-avatar">
+            <div class="modal-title">吼吼吼吼，我到时候准时来接你，在家楼下接你。</div>
+            <div class="modal-subtitle">等我 等我 等我 等我 等我</div>
+            <div class="final-detail">
+                <div class="final-detail-row">
+                    <span class="final-detail-label">日期</span>
+                    <span class="final-detail-value" id="finalDate">--</span>
+                </div>
+                <div class="final-detail-row">
+                    <span class="final-detail-label">时间</span>
+                    <span class="final-detail-value" id="finalTime">--</span>
+                </div>
+                <div class="final-detail-row">
+                    <span class="final-detail-label">吃什么</span>
+                    <span class="final-detail-value" id="finalFood">--</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== 日期选择器弹窗 ===== -->
+    <div class="picker-overlay" id="datePickerOverlay">
+        <div class="picker-panel">
+            <div class="picker-header">
+                <h3>选择日期</h3>
+                <button class="picker-close" onclick="closeDatePicker()">✕</button>
+            </div>
+            <div class="calendar-wrap">
+                <div class="cal-nav">
+                    <button onclick="changeMonth(-1)">‹</button>
+                    <span class="cal-month-year" id="calMonthYear">2025年7月</span>
+                    <button onclick="changeMonth(1)">›</button>
+                </div>
+                <div class="cal-weekdays">
+                    <span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span>
+                </div>
+                <div class="cal-days" id="calDays"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== 时间选择器弹窗 ===== -->
+    <div class="picker-overlay" id="timePickerOverlay">
+        <div class="picker-panel">
+            <div class="picker-header">
+                <h3>选择时间</h3>
+                <button class="picker-close" onclick="closeTimePicker()">✕</button>
+            </div>
+            <div class="time-wrap">
+                <div class="time-presets" id="timePresets"></div>
+                <div class="time-custom">
+                    <span style="font-size:13px;color:var(--brown-light);">自定义</span>
+                    <input type="time" id="customTime" value="18:30">
+                </div>
+                <button class="time-confirm" onclick="confirmTime()">确定</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ========== 弹窗切换 ==========
+        let selectedDate = null;
+        let selectedTime = null;
+        let selectedFood = null;
+
+        function goToModal2() {
+            document.getElementById('modal1').classList.add('hidden');
+            document.getElementById('modal2').classList.remove('hidden');
+        }
+
+        function goToMain() {
+            document.getElementById('modal2').classList.add('hidden');
+            document.getElementById('mainPage').classList.add('visible');
+        }
+
+        // ========== No 按钮闪躲 ==========
+        let dodgeCount = 0;
+        const dodgeTexts = ['别走嘛～', '真的不要吗', '再想想', '求你了🥺', '我会难过的', '别点我啦'];
+
+        function dodgeNo(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            const btn = document.getElementById('btnNo');
+            const box = btn.closest('.modal-box');
+            const boxRect = box.getBoundingClientRect();
+            const btnRect = btn.getBoundingClientRect();
+
+            const padding = 30;
+            const minX = padding;
+            const maxX = boxRect.width - btnRect.width - padding;
+            const minY = 200;
+            const maxY = boxRect.height - btnRect.height - padding;
+
+            const randomX = Math.random() * (maxX - minX) + minX;
+            const randomY = Math.random() * (maxY - minY) + minY;
+
+            btn.style.position = 'absolute';
+            btn.style.left = randomX + 'px';
+            btn.style.top = randomY + 'px';
+            btn.textContent = dodgeTexts[dodgeCount % dodgeTexts.length];
+            dodgeCount++;
+        }
+
+        // ========== 万年历 ==========
+        let calCurrent = new Date();
+        let calSelected = null;
+
+        function renderCalendar() {
+            const year = calCurrent.getFullYear();
+            const month = calCurrent.getMonth();
+            document.getElementById('calMonthYear').textContent = `${year}年${month + 1}月`;
+
+            const firstDay = new Date(year, month, 1).getDay();
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            const daysInPrevMonth = new Date(year, month, 0).getDate();
+
+            const container = document.getElementById('calDays');
+            container.innerHTML = '';
+
+            const today = new Date();
+            today.setHours(0,0,0,0);
+
+            for (let i = firstDay - 1; i >= 0; i--) {
+                const day = daysInPrevMonth - i;
+                const btn = document.createElement('button');
+                btn.className = 'cal-day other-month';
+                btn.textContent = day;
+                container.appendChild(btn);
+            }
+
+            for (let day = 1; day <= daysInMonth; day++) {
+                const btn = document.createElement('button');
+                const date = new Date(year, month, day);
+                date.setHours(0,0,0,0);
+
+                btn.className = 'cal-day';
+                btn.textContent = day;
+
+                if (date < today) {
+                    btn.classList.add('past');
+                } else {
+                    if (date.getTime() === today.getTime()) btn.classList.add('today');
+                    if (calSelected && date.getTime() === calSelected.getTime()) btn.classList.add('selected');
+                    btn.onclick = () => selectDate(year, month, day);
+                }
+                container.appendChild(btn);
+            }
+
+            const totalCells = firstDay + daysInMonth;
+            const remaining = 42 - totalCells;
+            for (let day = 1; day <= remaining; day++) {
+                const btn = document.createElement('button');
+                btn.className = 'cal-day other-month';
+                btn.textContent = day;
+                container.appendChild(btn);
+            }
+        }
+
+        function changeMonth(delta) {
+            calCurrent.setMonth(calCurrent.getMonth() + delta);
+            renderCalendar();
+        }
+
+        function selectDate(year, month, day) {
+            calSelected = new Date(year, month, day);
+            selectedDate = calSelected;
+            renderCalendar();
+            closeDatePicker();
+            updateCardDate();
+            checkTimeComplete();
+        }
+
+        function openDatePicker() {
+            renderCalendar();
+            document.getElementById('datePickerOverlay').classList.add('show');
+        }
+
+        function closeDatePicker() {
+            document.getElementById('datePickerOverlay').classList.remove('show');
+        }
+
+        function updateCardDate() {
+            const card = document.getElementById('cardDate');
+            const hint = document.getElementById('dateHint');
+            card.classList.add('selected');
+            const y = selectedDate.getFullYear();
+            const m = selectedDate.getMonth() + 1;
+            const d = selectedDate.getDate();
+            const weekdays = ['周日','周一','周二','周三','周四','周五','周六'];
+            const w = weekdays[selectedDate.getDay()];
+            hint.textContent = `${y}年${m}月${d}日 ${w}`;
+        }
+
+        // ========== 时间选择 ==========
+        const timePresets = ['10:00', '12:00', '14:00', '16:00', '18:00', '19:00', '20:00', '21:00'];
+
+        function renderTimePresets() {
+            const container = document.getElementById('timePresets');
+            container.innerHTML = '';
+            timePresets.forEach(t => {
+                const btn = document.createElement('button');
+                btn.className = 'time-preset';
+                btn.textContent = t;
+                btn.onclick = () => {
+                    document.querySelectorAll('.time-preset').forEach(b => b.classList.remove('selected'));
+                    btn.classList.add('selected');
+                    document.getElementById('customTime').value = t;
+                };
+                container.appendChild(btn);
+            });
+        }
+        renderTimePresets();
+
+        function openTimePicker() {
+            document.getElementById('timePickerOverlay').classList.add('show');
+        }
+
+        function closeTimePicker() {
+            document.getElementById('timePickerOverlay').classList.remove('show');
+        }
+
+        function confirmTime() {
+            selectedTime = document.getElementById('customTime').value;
+            closeTimePicker();
+            updateCardTime();
+            checkTimeComplete();
+        }
+
+        function updateCardTime() {
+            const card = document.getElementById('cardTime');
+            const hint = document.getElementById('timeHint');
+            card.classList.add('selected');
+            hint.textContent = `${selectedTime}`;
+        }
+
+        // ========== 检查时间是否完成，完成后自动跳转 ==========
+        function checkTimeComplete() {
+            if (selectedDate && selectedTime) {
+                setTimeout(() => {
+                    goToFood();
+                }, 600);
+            }
+        }
+
+        // ========== 第四界面：吃什么 ==========
+        const foods = [
+            { emoji: '🍲', name: '火锅' },
+            { emoji: '🍣', name: '日料' },
+            { emoji: '🍢', name: '烧烤' },
+            { emoji: '🌶️', name: '川菜' },
+            { emoji: '🍝', name: '西餐' },
+            { emoji: '🥟', name: '粤菜' },
+            { emoji: '🥘', name: '泰国菜' },
+            { emoji: '🍜', name: '韩餐' },
+            { emoji: '🍽️', name: '其他' },
+        ];
+
+        function renderFoodGrid() {
+            const container = document.getElementById('foodGrid');
+            container.innerHTML = '';
+            foods.forEach((f, idx) => {
+                const div = document.createElement('div');
+                div.className = 'food-item';
+                div.innerHTML = `<span class="food-emoji">${f.emoji}</span><span class="food-name">${f.name}</span>`;
+                div.onclick = () => selectFood(idx);
+                container.appendChild(div);
+            });
+        }
+        renderFoodGrid();
+
+        function selectFood(idx) {
+            selectedFood = foods[idx];
+            document.querySelectorAll('.food-item').forEach((el, i) => {
+                el.classList.toggle('selected', i === idx);
+            });
+            // 选中后自动跳转到最终弹窗
+            setTimeout(() => {
+                goToFinal();
+            }, 500);
+        }
+
+        function goToFood() {
+            document.getElementById('mainPage').style.display = 'none';
+            document.getElementById('foodPage').classList.add('visible');
+        }
+
+        // ========== 最终页面 ==========
+        function goToFinal() {
+            document.getElementById('foodPage').style.display = 'none';
+            document.getElementById('finalPage').classList.remove('hidden');
+
+            const y = selectedDate.getFullYear();
+            const m = selectedDate.getMonth() + 1;
+            const d = selectedDate.getDate();
+            const weekdays = ['周日','周一','周二','周三','周四','周五','周六'];
+            const w = weekdays[selectedDate.getDay()];
+
+            document.getElementById('finalDate').textContent = `${y}年${m}月${d}日 ${w}`;
+            document.getElementById('finalTime').textContent = selectedTime;
+            document.getElementById('finalFood').textContent = `${selectedFood.emoji} ${selectedFood.name}`;
+        }
+
+        // 点击遮罩关闭 picker
+        document.getElementById('datePickerOverlay').addEventListener('click', function(e) {
+            if (e.target === this) closeDatePicker();
+        });
+        document.getElementById('timePickerOverlay').addEventListener('click', function(e) {
+            if (e.target === this) closeTimePicker();
+        });
+    </script>
+</body>
+</html>
